@@ -1,0 +1,30 @@
+# Go
+*.exe
+*.test
+*.out
+/backend/server
+/backend/bin/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Coverage
+coverage/
+coverage.out
+coverage.html
+
+# Environment
+.env
+.env.*
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Claude Code
+.claude/
