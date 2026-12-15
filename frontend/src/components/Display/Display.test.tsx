@@ -28,22 +28,21 @@ describe('Display', () => {
   })
 
   it.each([
-    ['7', '1'],
-    ['0.3333333333333333', '18'],
-    ['-1.234567890123456E-1000', '24'],
-  ])('passes the length of %s to the CSS font fit', (value, length) => {
+    ['7', 'xl'],
+    ['-12345.6', 'xl'],
+    ['1.4142136', 'lg'],
+    ['11111111111111', 'lg'],
+    ['0.33333333', 'md'],
+    ['-12345678', 'lg'],
+    ['-0.0000012345678', 'sm'],
+    ['-1.2345678E-1000', 'sm'],
+  ])('sizes %s as %s from its glyph widths', (value, size) => {
     render(<Display {...defaults} value={value} />)
-    expect(screen.getByText(value).style.getPropertyValue('--length')).toBe(
-      length,
-    )
+    expect(screen.getByText(value)).toHaveAttribute('data-size', size)
   })
 
-  it('fits the font to Error, not to the hidden value', () => {
-    render(
-      <Display {...defaults} value="12345678" error="Result is undefined" />,
-    )
-    expect(screen.getByText('Error').style.getPropertyValue('--length')).toBe(
-      '5',
-    )
+  it('sizes Error, not the hidden value', () => {
+    render(<Display {...defaults} value="-0.0000012345678" error="Undefined" />)
+    expect(screen.getByText('Error')).toHaveAttribute('data-size', 'xl')
   })
 })
