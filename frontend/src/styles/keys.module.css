@@ -1,4 +1,6 @@
-/* Look shared by every calculator key; composed by Keypad and AdvancedRow. */
+/* Shared button looks, composed by the components. */
+
+/* Calculator keys (Keypad, AdvancedRow). */
 .key {
   min-height: 44px;
   padding: 0;
@@ -26,6 +28,35 @@
 
 @media (prefers-reduced-motion: reduce) {
   .key {
+    transition: none;
+  }
+}
+
+/* Pill buttons such as Clear, Close and History. */
+.pill {
+  min-height: 44px;
+  padding: 0 16px;
+  border: var(--border);
+  border-radius: var(--radius-key);
+  background: var(--color-key-function);
+  box-shadow: var(--shadow-chip);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.pill:active {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-key-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
     transition: none;
   }
 }

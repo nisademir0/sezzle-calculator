@@ -31,6 +31,7 @@ const fail = (message: string): CalculatorAction => ({
   type: 'calculationFailed',
   message,
 })
+const pick = (id: number): CalculatorAction => ({ type: 'pickReceipt', id })
 
 /** Typing a number: `typed('12.5')` → digit and decimal actions. */
 function typed(text: string): CalculatorAction[] {
@@ -514,6 +515,157 @@ describe('calculatorReducer', () => {
         current: '0.',
         error: null,
       })
+    })
+  })
+
+  describe('history', () => {
+    const add13and5: CalculatorAction[] = [
+      ...typed('13'),
+      op('add'),
+      ...typed('5'),
+      equals,
+      succeed('18'),
+    ]
+
+    it('records a calculation as a new receipt and opens the chain', () => {
+      const state = run(add13and5)
+      expect(state.history).toEqual([{ id: 1, lines: ['13 + 5', '18'] }])
+      expect(state.isChainOpen).toBe(true)
+    })
+
+    it('continues the same receipt after a result', () => {
+      const state = run(
+        add13and5,
+        op('multiply'),
+        digit('2'),
+        equals,
+        succeed('36'),
+      )
+      expect(state.history).toEqual([
+        { id: 1, lines: ['13 + 5', '18', '× 2', '36'] },
+      ])
+    })
+
+    it('records chained operators as steps', () => {
+      const state = run(
+        typed('13'),
+        op('add'),
+        typed('5'),
+        op('multiply'),
+        succeed('18'),
+        digit('2'),
+        equals,
+        succeed('36'),
+      )
+      expect(state.history).toEqual([
+        { id: 1, lines: ['13 + 5', '18', '× 2', '36'] },
+      ])
+    })
+
+    it('appends √ to the open chain', () => {
+      const state = run(add13and5, sqrt, succeed('4.242640687119285'))
+      expect(state.history[0].lines).toEqual([
+        '13 + 5',
+        '18',
+        '√',
+        '4.242640687119285',
+      ])
+      expect(state.expression).toBe('√18 =')
+    })
+
+    it('records √ of a typed number as a new receipt', () => {
+      const state = run(digit('9'), sqrt, succeed('3'))
+      expect(state.history).toEqual([{ id: 1, lines: ['√9', '3'] }])
+    })
+
+    it('does not record √ of a right operand', () => {
+      const state = run(typed('5'), op('add'), typed('9'), sqrt, succeed('3'))
+      expect(state.history).toEqual([])
+    })
+
+    it('starts a new receipt after a new number is typed', () => {
+      const state = run(
+        add13and5,
+        typed('7'),
+        op('add'),
+        digit('1'),
+        equals,
+        succeed('8'),
+      )
+      expect(state.history.map((r) => r.lines)).toEqual([
+        ['7 + 1', '8'],
+        ['13 + 5', '18'],
+      ])
+    })
+
+    it.each<[string, CalculatorAction[]]>([
+      ['AC', [clear]],
+      ['±', [toggleSign]],
+      ['an error', [op('divide'), digit('0'), equals, fail('x')]],
+    ])('closes the chain after %s and keeps the history', (_, actions) => {
+      const state = run(add13and5, ...actions)
+      expect(state.isChainOpen).toBe(false)
+      expect(state.history).toHaveLength(1)
+    })
+
+    it('keeps the chain open when ± changes a right operand', () => {
+      const state = run(add13and5, op('add'), digit('2'), toggleSign)
+      expect(state.isChainOpen).toBe(true)
+    })
+
+    it('picks a receipt: its result becomes a fresh value and the chain closes', () => {
+      const history = run(
+        add13and5,
+        op('multiply'),
+        digit('2'),
+        equals,
+        succeed('36'),
+        typed('4'),
+      )
+      const picked = runFrom(history, op('add'), pick(1))
+      expect(picked).toMatchObject({
+        current: '36',
+        expression: '18 × 2 =',
+        isFresh: true,
+        previous: null,
+        pendingOp: null,
+        isChainOpen: false,
+      })
+
+      const next = runFrom(picked, op('add'), digit('1'), equals, succeed('37'))
+      expect(next.history.map((r) => r.lines)).toEqual([
+        ['36 + 1', '37'],
+        ['13 + 5', '18', '× 2', '36'],
+      ])
+    })
+
+    it('ignores an unknown receipt', () => {
+      const state = run(add13and5)
+      expect(runFrom(state, pick(99))).toBe(state)
+    })
+
+    it('clears the history', () => {
+      const state = runFrom(run(add13and5), { type: 'clearHistory' })
+      expect(state.history).toEqual([])
+      expect(state.isChainOpen).toBe(false)
+    })
+
+    it('opens and closes the history sheet, and closes it on pick', () => {
+      const open = runFrom(run(add13and5), { type: 'openHistorySheet' })
+      expect(open.isHistorySheetOpen).toBe(true)
+      expect(runFrom(open, clear).isHistorySheetOpen).toBe(true)
+      expect(
+        runFrom(open, { type: 'closeHistorySheet' }).isHistorySheetOpen,
+      ).toBe(false)
+      expect(runFrom(open, pick(1)).isHistorySheetOpen).toBe(false)
+    })
+
+    it('ignores a pick while loading but still opens the sheet', () => {
+      const loading = run(add13and5, op('add'), digit('1'), equals)
+      expect(runFrom(loading, pick(1))).toBe(loading)
+      expect(
+        runFrom(loading, { type: 'openHistorySheet' }).isHistorySheetOpen,
+      ).toBe(true)
     })
   })
 })

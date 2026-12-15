@@ -89,4 +89,32 @@ describe('useCalculator', () => {
 
     expect(calculateMock).toHaveBeenCalledOnce()
   })
+
+  it('records history, reuses a receipt and clears the history', async () => {
+    calculateMock.mockResolvedValue({ ok: true, result: '3' })
+    const { result, press } = setup()
+
+    press({ type: 'digit', digit: '9' }, { type: 'sqrt' })
+    await waitFor(() => expect(result.current.state.history).toHaveLength(1))
+
+    press({ type: 'digit', digit: '4' })
+    act(() => result.current.pickReceipt(1))
+    expect(result.current.state).toMatchObject({
+      current: '3',
+      expression: '√9 =',
+    })
+
+    act(() => result.current.clearHistory())
+    expect(result.current.state.history).toEqual([])
+  })
+
+  it('opens and closes the history sheet', () => {
+    const { result } = setup()
+
+    act(() => result.current.openHistorySheet())
+    expect(result.current.state.isHistorySheetOpen).toBe(true)
+
+    act(() => result.current.closeHistorySheet())
+    expect(result.current.state.isHistorySheetOpen).toBe(false)
+  })
 })

@@ -1,4 +1,5 @@
 import type { Operation } from '../api/types'
+import type { Receipt } from './history'
 
 /** Operations that take a left and a right operand (all but sqrt). */
 export type BinaryOperation = Exclude<Operation, 'sqrt'>
@@ -44,6 +45,10 @@ export type CalculatorAction =
   | Input
   | { type: 'calculationSucceeded'; result: string }
   | { type: 'calculationFailed'; message: string }
+  | { type: 'pickReceipt'; id: number }
+  | { type: 'clearHistory' }
+  | { type: 'openHistorySheet' }
+  | { type: 'closeHistorySheet' }
 
 export interface CalculatorState {
   /** The number being typed, or the last result. */
@@ -61,4 +66,10 @@ export interface CalculatorState {
   error: string | null
   /** The request being sent; while set, all input is ignored (loading). */
   inFlight: Calculation | null
+  /** Receipts, newest first. */
+  history: Receipt[]
+  /** Whether the next calculation continues the newest receipt. */
+  isChainOpen: boolean
+  /** Whether the history sheet is open (phone layout). */
+  isHistorySheetOpen: boolean
 }
