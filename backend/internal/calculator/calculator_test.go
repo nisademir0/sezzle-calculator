@@ -20,8 +20,8 @@ func TestCalculate(t *testing.T) {
 		{name: "add integers", operation: "add", operands: []string{"13", "5"}, want: "18"},
 		{name: "add decimals exactly", operation: "add", operands: []string{"0.1", "0.2"}, want: "0.3"},
 		{name: "add negatives", operation: "add", operands: []string{"-2.5", "-0.5"}, want: "-3"},
-		{name: "add rounds to 16 digits", operation: "add", operands: []string{"1", "0.00000000000000005"}, want: "1"},
-		{name: "add switches to scientific", operation: "add", operands: []string{"9999999999999999", "1"}, want: "1E+16"},
+		{name: "add rounds to 8 digits", operation: "add", operands: []string{"1", "0.000000005"}, want: "1"},
+		{name: "add switches to scientific", operation: "add", operands: []string{"99999999", "1"}, want: "1E+8"},
 		{name: "add scientific operands", operation: "add", operands: []string{"1E+20", "5E+19"}, want: "1.5E+20"},
 
 		// subtract
@@ -37,8 +37,8 @@ func TestCalculate(t *testing.T) {
 
 		// divide
 		{name: "divide", operation: "divide", operands: []string{"12", "4"}, want: "3"},
-		{name: "divide one third", operation: "divide", operands: []string{"1", "3"}, want: "0.3333333333333333"},
-		{name: "divide rounds half up", operation: "divide", operands: []string{"2000", "3"}, want: "666.6666666666667"},
+		{name: "divide one third", operation: "divide", operands: []string{"1", "3"}, want: "0.33333333"},
+		{name: "divide rounds half up", operation: "divide", operands: []string{"2000", "3"}, want: "666.66667"},
 		{name: "divide negative", operation: "divide", operands: []string{"-1", "8"}, want: "-0.125"},
 		{name: "divide by zero", operation: "divide", operands: []string{"5", "0"}, wantErr: ErrDivisionByZero},
 		{name: "divide by negative zero", operation: "divide", operands: []string{"5", "-0"}, wantErr: ErrDivisionByZero},
@@ -49,8 +49,8 @@ func TestCalculate(t *testing.T) {
 		{name: "power integer", operation: "power", operands: []string{"2", "10"}, want: "1024"},
 		{name: "power negative base odd exponent", operation: "power", operands: []string{"-8", "3"}, want: "-512"},
 		{name: "power negative exponent", operation: "power", operands: []string{"2", "-1"}, want: "0.5"},
-		{name: "power fractional exponent", operation: "power", operands: []string{"2", "0.5"}, want: "1.414213562373095"},
-		{name: "power large fractional exponent", operation: "power", operands: []string{"2.5", "1000.5"}, want: "1.377141850306948E+398"},
+		{name: "power fractional exponent", operation: "power", operands: []string{"2", "0.5"}, want: "1.4142136"},
+		{name: "power large fractional exponent", operation: "power", operands: []string{"2.5", "1000.5"}, want: "1.3771419E+398"},
 		{name: "power zero to zero", operation: "power", operands: []string{"0", "0"}, want: "1"},
 		{name: "power negative zero to zero", operation: "power", operands: []string{"-0", "0"}, want: "1"},
 		{name: "power zero to positive", operation: "power", operands: []string{"0", "3"}, want: "0"},
@@ -67,10 +67,10 @@ func TestCalculate(t *testing.T) {
 
 		// sqrt
 		{name: "sqrt perfect square", operation: "sqrt", operands: []string{"9"}, want: "3"},
-		{name: "sqrt irrational", operation: "sqrt", operands: []string{"2"}, want: "1.414213562373095"},
+		{name: "sqrt irrational", operation: "sqrt", operands: []string{"2"}, want: "1.4142136"},
 		{name: "sqrt zero", operation: "sqrt", operands: []string{"0"}, want: "0"},
 		{name: "sqrt negative zero", operation: "sqrt", operands: []string{"-0"}, want: "0"},
-		{name: "sqrt tiny", operation: "sqrt", operands: []string{"1E-999"}, want: "3.162277660168379E-500"},
+		{name: "sqrt tiny", operation: "sqrt", operands: []string{"1E-999"}, want: "3.1622777E-500"},
 		{name: "sqrt negative", operation: "sqrt", operands: []string{"-4"}, wantErr: ErrNegativeSquareRoot},
 
 		// percentage
