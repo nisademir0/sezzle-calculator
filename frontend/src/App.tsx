@@ -3,9 +3,11 @@ import { AdvancedRow } from './components/AdvancedRow/AdvancedRow'
 import { Display } from './components/Display/Display'
 import { Keypad } from './components/Keypad/Keypad'
 import { useCalculator } from './hooks/useCalculator'
+import { useKeyboard } from './hooks/useKeyboard'
 
 function App() {
   const { state, isLoading, press } = useCalculator()
+  useKeyboard(press)
 
   return (
     <main className={styles.page}>
