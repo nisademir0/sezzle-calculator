@@ -1,0 +1,5 @@
+module github.com/nisademir0/sezzle-calculator/backend
+
+go 1.22
+
+require github.com/cockroachdb/apd/v3 v3.2.3
