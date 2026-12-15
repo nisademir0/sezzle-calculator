@@ -1,3 +1,10 @@
+import {
+  appendStep,
+  finalResult,
+  lastStepText,
+  startReceipt,
+  type HistoryEntry,
+} from './history'
 import { binaryExpression, pendingExpression, sqrtExpression } from './symbols'
 import type {
   BinaryOperation,
@@ -19,6 +26,9 @@ export const initialState: CalculatorState = {
   expression: '',
   error: null,
   inFlight: null,
+  history: [],
+  isChainOpen: false,
+  isHistorySheetOpen: false,
 }
 
 export function isLoading(state: CalculatorState): boolean {
@@ -29,7 +39,8 @@ export function isLoading(state: CalculatorState): boolean {
  * Pure state machine of an immediate-execution calculator. It never calls the
  * API: when a calculation is needed it sets `inFlight`, and the caller sends
  * that request and reports back with `calculationSucceeded` or
- * `calculationFailed`.
+ * `calculationFailed`. Every completed calculation is recorded in the
+ * receipt history.
  */
 export function calculatorReducer(
   state: CalculatorState,
@@ -41,12 +52,48 @@ export function calculatorReducer(
       : state
   }
   if (action.type === 'calculationFailed') {
-    return state.inFlight ? applyError(state.inFlight, action.message) : state
+    return state.inFlight
+      ? applyError(state, state.inFlight, action.message)
+      : state
+  }
+  switch (action.type) {
+    case 'clearHistory':
+      return { ...state, history: [], isChainOpen: false }
+    case 'openHistorySheet':
+      return { ...state, isHistorySheetOpen: true }
+    case 'closeHistorySheet':
+      return { ...state, isHistorySheetOpen: false }
   }
   if (state.inFlight) {
     return state // one request at a time: input is ignored while loading
   }
+  if (action.type === 'pickReceipt') {
+    return pickReceipt(state, action.id)
+  }
   return applyInput(state, action)
+}
+
+/** Back to the initial state, keeping the history and the sheet. */
+function reset(state: CalculatorState): CalculatorState {
+  return {
+    ...initialState,
+    history: state.history,
+    isHistorySheetOpen: state.isHistorySheetOpen,
+  }
+}
+
+/** Reuses a receipt's final result as a fresh value; the chain closes. */
+function pickReceipt(state: CalculatorState, id: number): CalculatorState {
+  const receipt = state.history.find((r) => r.id === id)
+  if (receipt === undefined) {
+    return state
+  }
+  return {
+    ...reset(state),
+    current: finalResult(receipt),
+    expression: lastStepText(receipt),
+    isHistorySheetOpen: false,
+  }
 }
 
 function applyInput(state: CalculatorState, input: Input): CalculatorState {
@@ -66,7 +113,7 @@ function applyInput(state: CalculatorState, input: Input): CalculatorState {
     case 'backspace':
       return backspace(state)
     case 'clear':
-      return initialState
+      return reset(state)
   }
 }
 
@@ -84,12 +131,14 @@ function startNumber(
   text: string,
 ): CalculatorState | null {
   if (state.error !== null || (state.isFresh && state.pendingOp === null)) {
+    // A new number also starts a new receipt at the next calculation.
     return {
       ...state,
       current: text,
       isFresh: false,
       expression: '',
       error: null,
+      isChainOpen: false,
     }
   }
   if (state.isFresh) {
@@ -223,17 +272,20 @@ function toggleSign(state: CalculatorState): CalculatorState {
     return state
   }
   const toggled = current.startsWith('-') ? current.slice(1) : `-${current}`
-  // A zero becomes something to type into (-0 → -5); a non-zero result stays fresh.
+  const isResult = state.isFresh && state.pendingOp === null
+  // A zero becomes something to type into (-0 → -5); a non-zero result stays
+  // fresh. Changing a result closes the chain.
   return {
     ...state,
     current: toggled,
     isFresh: state.isFresh && Number(toggled) !== 0,
+    isChainOpen: state.isChainOpen && !isResult,
   }
 }
 
 function backspace(state: CalculatorState): CalculatorState {
   if (state.error !== null) {
-    return initialState
+    return reset(state)
   }
   if (state.isFresh) {
     return state
@@ -256,6 +308,7 @@ function applyResult(
       const [left, right] = calculation.operands
       return {
         ...done,
+        ...recorded(state, calculation, result),
         current: result,
         previous: null,
         pendingOp: null,
@@ -266,6 +319,7 @@ function applyResult(
     case 'chain':
       return {
         ...done,
+        ...recorded(state, calculation, result),
         current: result,
         previous: result,
         pendingOp: calculation.next,
@@ -275,6 +329,7 @@ function applyResult(
     case 'sqrt':
       return {
         ...done,
+        ...recorded(state, calculation, result),
         current: result,
         previous: null,
         pendingOp: null,
@@ -282,6 +337,7 @@ function applyResult(
         expression: `${sqrtExpression(calculation.operands[0])} =`,
       }
     case 'sqrtOperand':
+      // Only the right operand changes; nothing is recorded yet.
       return {
         ...done,
         current: result,
@@ -291,12 +347,27 @@ function applyResult(
   }
 }
 
+/**
+ * Records a completed calculation: as a step of the open chain, or as a new
+ * receipt. The chain is open afterwards.
+ */
+function recorded(
+  state: CalculatorState,
+  entry: HistoryEntry,
+  result: string,
+): Pick<CalculatorState, 'history' | 'isChainOpen'> {
+  const record = state.isChainOpen ? appendStep : startReceipt
+  return { history: record(state.history, entry, result), isChainOpen: true }
+}
+
+/** Shows the error; the operation is dropped and the chain closes. */
 function applyError(
+  state: CalculatorState,
   calculation: Calculation,
   message: string,
 ): CalculatorState {
   return {
-    ...initialState,
+    ...reset(state),
     error: message,
     expression: attemptedExpression(calculation),
   }
