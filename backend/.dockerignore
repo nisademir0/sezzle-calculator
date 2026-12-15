@@ -1,0 +1,6 @@
+Dockerfile
+.dockerignore
+.golangci.yml
+coverage.out
+coverage.html
+*.test
