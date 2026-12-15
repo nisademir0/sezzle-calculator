@@ -5,6 +5,8 @@ import {
   initialState,
   isLoading,
 } from '../state/calculatorReducer'
+import type { Receipt } from '../state/history'
+import { SAMPLE_HISTORY } from '../state/sampleHistory'
 import type { CalculatorState, Input } from '../state/types'
 
 export interface UseCalculator {
@@ -22,10 +24,16 @@ export interface UseCalculator {
 /**
  * Connects the pure calculator reducer to the API: whenever the reducer
  * decides a calculation is needed (`inFlight`), the request is sent and its
- * outcome is dispatched back.
+ * outcome is dispatched back. The history starts with `initialHistory`.
  */
-export function useCalculator(): UseCalculator {
-  const [state, dispatch] = useReducer(calculatorReducer, initialState)
+export function useCalculator(
+  initialHistory: Receipt[] = SAMPLE_HISTORY,
+): UseCalculator {
+  const [state, dispatch] = useReducer(
+    calculatorReducer,
+    initialHistory,
+    (history): CalculatorState => ({ ...initialState, history }),
+  )
   const { inFlight } = state
 
   useEffect(() => {
