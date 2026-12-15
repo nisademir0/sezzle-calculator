@@ -107,4 +107,14 @@ describe('useCalculator', () => {
     act(() => result.current.clearHistory())
     expect(result.current.state.history).toEqual([])
   })
+
+  it('opens and closes the history sheet', () => {
+    const { result } = setup()
+
+    act(() => result.current.openHistorySheet())
+    expect(result.current.state.isHistorySheetOpen).toBe(true)
+
+    act(() => result.current.closeHistorySheet())
+    expect(result.current.state.isHistorySheetOpen).toBe(false)
+  })
 })

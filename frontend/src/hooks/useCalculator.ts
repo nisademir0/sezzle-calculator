@@ -15,6 +15,8 @@ export interface UseCalculator {
   /** Reuses a receipt's final result; ignored while a request is in flight. */
   pickReceipt: (id: number) => void
   clearHistory: () => void
+  openHistorySheet: () => void
+  closeHistorySheet: () => void
 }
 
 /**
@@ -51,6 +53,14 @@ export function useCalculator(): UseCalculator {
     [],
   )
   const clearHistory = useCallback(() => dispatch({ type: 'clearHistory' }), [])
+  const openHistorySheet = useCallback(
+    () => dispatch({ type: 'openHistorySheet' }),
+    [],
+  )
+  const closeHistorySheet = useCallback(
+    () => dispatch({ type: 'closeHistorySheet' }),
+    [],
+  )
 
   return {
     state,
@@ -58,5 +68,7 @@ export function useCalculator(): UseCalculator {
     press: dispatch,
     pickReceipt,
     clearHistory,
+    openHistorySheet,
+    closeHistorySheet,
   }
 }

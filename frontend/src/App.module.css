@@ -7,9 +7,24 @@
   padding: 40px;
 }
 
+/* As wide as the history panel + gap + calculator. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 710px;
+}
+
 .title {
   font-size: 34px;
   font-weight: 700;
+}
+
+.historyButton {
+  composes: pill from './styles/keys.module.css';
+  display: none;
 }
 
 .layout {
@@ -33,7 +48,6 @@
   flex-direction: column;
   gap: 18px;
   width: 350px;
-  max-width: 100%;
   padding: 22px;
   border: var(--border);
   border-radius: var(--radius-body);
@@ -47,11 +61,30 @@
     padding: 20px;
   }
 
+  .header {
+    max-width: 350px;
+  }
+
   .title {
     font-size: 28px;
   }
 
+  .historyButton {
+    display: block;
+  }
+
+  .historyPanel {
+    display: none;
+  }
+
+  .layout {
+    justify-content: center;
+    width: 100%;
+  }
+
   .calculator {
+    width: 100%;
+    max-width: 350px;
     padding: 18px;
   }
 }
