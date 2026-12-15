@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
+import App, { type AppProps } from './App'
 import { calculate } from './api/client'
 import type { CalculateResult, Operation } from './api/types'
 
@@ -36,9 +36,10 @@ beforeEach(() => {
   vi.mocked(calculate).mockReset().mockImplementation(fakeCalculate)
 })
 
-function setup() {
+/** Renders the app with an empty history unless `props` say otherwise. */
+function setup(props: AppProps = { initialHistory: [] }) {
   const user = userEvent.setup()
-  render(<App />)
+  render(<App {...props} />)
   const press = async (...names: string[]) => {
     for (const name of names) {
       await user.click(screen.getByRole('button', { name }))
@@ -64,6 +65,28 @@ describe('App', () => {
     expect(
       within(desktopHistory()).getByText('No calculations yet'),
     ).toBeInTheDocument()
+  })
+
+  it('opens with the example receipts, which can be reused and cleared', async () => {
+    const { press } = setup({})
+
+    const receipts = () =>
+      within(desktopHistory()).queryAllByRole('button', {
+        name: /^Reuse result/,
+      })
+    expect(receipts().map((receipt) => receipt.textContent)).toEqual([
+      '1 ÷ 3= 0.33333333',
+      '200 × 15%= 30',
+      '2 ^ 0.5= 1.4142136',
+      '13 + 5= 18× 2= 36',
+    ])
+
+    await press('Reuse result 1.4142136')
+    expect(within(display()).getByText('1.4142136')).toBeInTheDocument()
+    expect(display()).toHaveTextContent('2 ^ 0.5 =')
+
+    await press('Clear')
+    expect(receipts()).toHaveLength(0)
   })
 
   it('calculates 13 + 5 = 18, then × 2 = 36 as one receipt with four lines', async () => {

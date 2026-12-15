@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { calculate } from '../api/client'
 import type { CalculateResult } from '../api/types'
+import { SAMPLE_HISTORY } from '../state/sampleHistory'
 import { useCalculator } from './useCalculator'
 
 vi.mock('../api/client', () => ({ calculate: vi.fn<typeof calculate>() }))
@@ -12,8 +13,9 @@ beforeEach(() => {
   calculateMock.mockReset()
 })
 
+/** Renders the hook with an empty history. */
 function setup() {
-  const { result } = renderHook(() => useCalculator())
+  const { result } = renderHook(() => useCalculator([]))
   const press = (...inputs: Parameters<typeof result.current.press>[0][]) => {
     for (const input of inputs) {
       act(() => result.current.press(input))
@@ -23,6 +25,15 @@ function setup() {
 }
 
 describe('useCalculator', () => {
+  it('starts with the example receipts, or with the history it is given', () => {
+    expect(renderHook(() => useCalculator()).result.current.state.history).toBe(
+      SAMPLE_HISTORY,
+    )
+    expect(
+      renderHook(() => useCalculator([])).result.current.state.history,
+    ).toEqual([])
+  })
+
   it('sends the calculation and shows the result', async () => {
     calculateMock.mockResolvedValue({ ok: true, result: '18' })
     const { result, press } = setup()
