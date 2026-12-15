@@ -5,7 +5,7 @@ package calculator
 import "github.com/cockroachdb/apd/v3"
 
 // precision is the number of significant digits in every result.
-const precision = 16
+const precision = 8
 
 // Calculator runs operations with a shared, read-only decimal context.
 // It is safe for concurrent use.
@@ -13,7 +13,7 @@ type Calculator struct {
 	ctx apd.Context
 }
 
-// New returns a Calculator that rounds results half up to 16 significant
+// New returns a Calculator that rounds results half up to 8 significant
 // digits and keeps them within the operand exponent limits.
 func New() *Calculator {
 	return &Calculator{ctx: apd.Context{

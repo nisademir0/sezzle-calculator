@@ -56,7 +56,7 @@ func TestCalculateSuccess(t *testing.T) {
 		{"divide", "application/json", `{"operation":"divide","operands":["12","4"]}`, "3"},
 		{"charset parameter", "application/json; charset=utf-8", `{"operation":"add","operands":["0.1","0.2"]}`, "0.3"},
 		{"uppercase media type", "Application/JSON", `{"operation":"sqrt","operands":["9"]}`, "3"},
-		{"fractional power", "application/json", `{"operation":"power","operands":["2","0.5"]}`, "1.414213562373095"},
+		{"fractional power", "application/json", `{"operation":"power","operands":["2","0.5"]}`, "1.4142136"},
 		{"percentage", "application/json", `{"operation":"percentage","operands":["200","15"]}`, "30"},
 		{"trailing whitespace", "application/json", "{\"operation\":\"add\",\"operands\":[\"1\",\"2\"]}\n", "3"},
 	}

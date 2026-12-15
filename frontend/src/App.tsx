@@ -7,14 +7,20 @@ import { HistorySheet } from './components/HistorySheet/HistorySheet'
 import { Keypad } from './components/Keypad/Keypad'
 import { useCalculator } from './hooks/useCalculator'
 import { useKeyboard } from './hooks/useKeyboard'
+import type { Receipt } from './state/history'
 import type { Input } from './state/types'
+
+export interface AppProps {
+  /** Receipts the history starts with; the example receipts by default. */
+  initialHistory?: Receipt[]
+}
 
 /**
  * The page. On wide screens the history panel sits left of the calculator; on
  * phones (< 768px, switched in CSS) it opens as a bottom sheet from the
  * History button.
  */
-function App() {
+function App({ initialHistory }: AppProps) {
   const {
     state,
     isLoading,
@@ -23,7 +29,7 @@ function App() {
     clearHistory,
     openHistorySheet,
     closeHistorySheet,
-  } = useCalculator()
+  } = useCalculator(initialHistory)
   const historyButtonRef = useRef<HTMLButtonElement>(null)
   const { isHistorySheetOpen } = state
 

@@ -8,9 +8,10 @@ import (
 )
 
 // Results use plain notation when the adjusted exponent is within these
-// bounds: at most 16 integer digits and an absolute value of at least 0.000001.
+// bounds: at most as many integer digits as the precision (8) and an absolute
+// value of at least 0.000001. Larger integers would show rounded-off zeros.
 const (
-	maxPlainAdjustedExponent = 15
+	maxPlainAdjustedExponent = precision - 1
 	minPlainAdjustedExponent = -6
 )
 
