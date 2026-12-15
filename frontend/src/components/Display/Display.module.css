@@ -1,4 +1,6 @@
 .display {
+  /* Container for the main line's font size: 100cqi is the text width. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -26,7 +28,16 @@
   font-weight: 600;
 }
 
+/*
+ * The main line shrinks with its length so a result always fits on one line:
+ * --length characters at most 0.66em wide each (the widest Outfit 600 glyph,
+ * "0") must fit in the text width. Results are at most 24 characters, which
+ * fit even on a 320px screen; only a longer typed number can reach the 12px
+ * floor and wrap.
+ */
 .value {
+  --max-size: 56px;
+  font-size: clamp(12px, 100cqi / (var(--length) * 0.66), var(--max-size));
   font-weight: 600;
   line-height: 1.05;
   word-break: break-all;
@@ -37,41 +48,13 @@
   color: var(--color-error);
 }
 
-.value[data-size='xl'] {
-  font-size: 56px;
-}
-
-.value[data-size='lg'] {
-  font-size: 42px;
-}
-
-.value[data-size='md'] {
-  font-size: 32px;
-}
-
-.value[data-size='sm'] {
-  font-size: 24px;
-}
-
 .display[aria-busy='true'] .value {
   opacity: 0.55;
 }
 
 @media (max-width: 359px) {
-  .value[data-size='xl'] {
-    font-size: 46px;
-  }
-
-  .value[data-size='lg'] {
-    font-size: 36px;
-  }
-
-  .value[data-size='md'] {
-    font-size: 28px;
-  }
-
-  .value[data-size='sm'] {
-    font-size: 22px;
+  .value {
+    --max-size: 46px;
   }
 }
 

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import styles from './Display.module.css'
 
 export interface DisplayProps {
@@ -10,16 +11,10 @@ export interface DisplayProps {
   isLoading: boolean
 }
 
-/** Font size step for the main line, by its length. */
-function sizeFor(text: string): 'xl' | 'lg' | 'md' | 'sm' {
-  if (text.length <= 9) return 'xl'
-  if (text.length <= 13) return 'lg'
-  if (text.length <= 18) return 'md'
-  return 'sm'
-}
-
 export function Display({ expression, value, error, isLoading }: DisplayProps) {
   const main = error === null ? value : 'Error'
+  // The main line's font size is fitted to the screen width in CSS from its length.
+  const fit = { '--length': main.length } as CSSProperties
 
   return (
     <div
@@ -30,11 +25,7 @@ export function Display({ expression, value, error, isLoading }: DisplayProps) {
     >
       <p className={styles.expression}>{expression}</p>
       {error !== null && <p className={styles.error}>{error}</p>}
-      <p
-        className={styles.value}
-        data-size={sizeFor(main)}
-        data-error={error !== null}
-      >
+      <p className={styles.value} style={fit} data-error={error !== null}>
         {main}
       </p>
     </div>
