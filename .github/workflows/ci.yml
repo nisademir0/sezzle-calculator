@@ -81,3 +81,12 @@ jobs:
         with:
           name: frontend-coverage
           path: frontend/coverage/
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build images
+        run: docker compose build
