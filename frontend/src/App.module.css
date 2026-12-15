@@ -12,6 +12,22 @@
   font-weight: 700;
 }
 
+.layout {
+  display: flex;
+  align-items: stretch;
+  gap: 40px;
+}
+
+/* Same height as the calculator: size containment keeps the receipt list
+   from growing the row, so the list scrolls instead. */
+.historyPanel {
+  width: 320px;
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+  contain: size;
+}
+
 .calculator {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useReducer } from 'react'
 import { calculate } from '../api/client'
 import {
   calculatorReducer,
@@ -12,6 +12,9 @@ export interface UseCalculator {
   isLoading: boolean
   /** Sends a key press; ignored while a request is in flight. */
   press: (input: Input) => void
+  /** Reuses a receipt's final result; ignored while a request is in flight. */
+  pickReceipt: (id: number) => void
+  clearHistory: () => void
 }
 
 /**
@@ -43,5 +46,17 @@ export function useCalculator(): UseCalculator {
     }
   }, [inFlight])
 
-  return { state, isLoading: isLoading(state), press: dispatch }
+  const pickReceipt = useCallback(
+    (id: number) => dispatch({ type: 'pickReceipt', id }),
+    [],
+  )
+  const clearHistory = useCallback(() => dispatch({ type: 'clearHistory' }), [])
+
+  return {
+    state,
+    isLoading: isLoading(state),
+    press: dispatch,
+    pickReceipt,
+    clearHistory,
+  }
 }

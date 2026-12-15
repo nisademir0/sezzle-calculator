@@ -1,0 +1,46 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px;
+  background: var(--color-panel);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  composes: pill from '../../styles/keys.module.css';
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  margin: -6px;
+  padding: 6px 6px 10px;
+  overflow-y: auto;
+  list-style: none;
+}
