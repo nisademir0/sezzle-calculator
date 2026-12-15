@@ -1,0 +1,17 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.key {
+  composes: key from '../../styles/keys.module.css';
+  height: 48px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-chip);
+  font-size: 20px;
+}
+
+.key[aria-pressed='true'] {
+  background: var(--color-accent);
+}

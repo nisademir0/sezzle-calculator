@@ -1,0 +1,31 @@
+/* Look shared by every calculator key; composed by Keypad and AdvancedRow. */
+.key {
+  min-height: 44px;
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-key);
+  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.key:active,
+.key[aria-disabled='true'] {
+  transform: translateY(var(--key-pressed-offset));
+  box-shadow: var(--shadow-key-pressed);
+}
+
+.key[aria-disabled='true'] {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: none;
+  }
+}
