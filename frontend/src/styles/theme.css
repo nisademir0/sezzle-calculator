@@ -1,0 +1,38 @@
+/* Design tokens: every color, border, shadow and radius used by the UI. */
+:root {
+  /* Colors */
+  --color-ink: #1f1340;
+  --color-page: #ece6fa;
+  --color-body: #5e4cad;
+  --color-screen: #1c1239;
+  --color-screen-text: #ffffff;
+  --color-screen-muted: #c9b8ff;
+  --color-error: #ff9aac;
+  --color-key-number: #d7cef5;
+  --color-key-function: #f3effd;
+  --color-accent: #ffb648;
+  --color-paper: #fffaf0;
+  --color-panel: #ffffff;
+  --color-text-muted: #5a4a8a;
+  --color-pressed-op: #fffaf0;
+  --color-backdrop: rgba(31, 19, 64, 0.45);
+
+  /* Outlines and hard shadows */
+  --border: 3px solid var(--color-ink);
+  --shadow-key: 0 5px 0 var(--color-ink);
+  --shadow-key-pressed: 0 1px 0 var(--color-ink);
+  --key-pressed-offset: 4px;
+  --shadow-chip: 0 4px 0 var(--color-ink);
+  --shadow-card: 8px 8px 0 var(--color-ink);
+  --shadow-receipt: 0 4px 0 var(--color-ink);
+
+  /* Radii */
+  --radius-key: 999px;
+  --radius-body: 40px;
+  --radius-panel: 32px;
+  --radius-screen: 24px;
+  --radius-receipt: 16px;
+
+  /* Typography */
+  --font-family: 'Outfit', -apple-system, 'Segoe UI', sans-serif;
+}
