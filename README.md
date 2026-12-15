@@ -261,7 +261,10 @@ Makefile                 shortcuts for the commands above
   - keys are locked while a request is in flight.
 
   The backend's validation is the second line of defence.
-- **Receipt history** is added for usability. It lives only in the frontend, in memory (it is lost on reload), as pure functions with their own tests. It starts with example receipts so that the panel shows what it does on first load. They are built with the same functions as real receipts, and their results are what the API returns.
+- **Receipt history** was added on purpose, as a usability extra beyond the assignment. A basic calculator shows only the last result. The history lets you check earlier calculations and reuse any result in a new one, without retyping it. Each chain of steps is grouped into one receipt, like the paper tape of a desk calculator.
+  - A chain continues while you keep operating on the latest result. Typing a new number, ±, AC, picking a receipt, or an error closes it, and the next calculation starts a new receipt.
+  - It lives only in the frontend and in memory, so it is lost on reload. Persistence (localStorage or a database) and a history endpoint were left out to keep the scope small. The backend stays a stateless calculation service.
+  - It is built as pure functions with their own tests. The app starts with example receipts so that the panel shows what it does on first load; they use the same functions, and their results are what the API returns.
 - **Display sizes.** The result line uses one of four fixed font sizes (56/42/32/24px, a little smaller below 360px). The size is picked from the text's width, summed from the measured widths of the font's glyphs. Every 8-digit result fits on one line on screens 360px and wider.
 - **CSS Modules and design tokens instead of a UI library.** MUI was considered, but the UI has about 20 buttons. Its default look would have to be overridden anyway, so the dependency is not worth it. All colours, outlines, shadows and radii are CSS custom properties in `src/styles/theme.css`. The Outfit font is bundled from npm, so no request goes to Google Fonts.
 - **State** is a pure `useReducer` reducer with no state library. The reducer decides when a calculation is needed, and a small hook sends the request, so every rule can be unit-tested without React or the network.
