@@ -73,7 +73,9 @@
     display: block;
   }
 
-  .historyPanel {
+  /* Two classes, so this wins over HistoryPanel's own display rule,
+     whose stylesheet loads later. */
+  .layout > .historyPanel {
     display: none;
   }
 
