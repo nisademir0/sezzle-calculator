@@ -11,8 +11,8 @@ A full-stack calculator: a **Go** REST microservice does all the arithmetic with
 ## Features
 
 - **Operations**: `+ − × ÷`, plus `xʸ` (integer and fractional exponents), `√` and `%`.
-- **Exact decimals**: `0.1 + 0.2 = 0.3`. Results have 16 significant digits; scientific notation is used for very large or small values.
-- **Receipt history**: each chain of calculations is one receipt (`13 + 5 = 18`, `× 2 = 36`). Click a receipt to reuse its result. The history is kept in memory and holds up to 20 receipts.
+- **Exact decimals**: `0.1 + 0.2 = 0.3`. Results have 8 significant digits, like a pocket calculator, so every result fits on one line of the display. Scientific notation is used for very large or small values.
+- **Receipt history**: each chain of calculations is one receipt (`13 + 5 = 18`, `× 2 = 36`). Click a receipt to reuse its result. The app opens with a few example receipts; **Clear** removes them. The history is kept in memory and holds up to 20 receipts.
 - **Keyboard shortcuts** for every key (see [below](#keyboard-shortcuts)).
 - **Responsive**: on screens 768px and wider the history panel sits next to the calculator. On phones it opens as a bottom sheet.
 - **Clear errors**: the display shows friendly messages, e.g. "Can't divide by zero" or "Can't reach the calculator service".
@@ -163,15 +163,15 @@ curl -s -H 'Content-Type: application/json' \
 
 curl -s -H 'Content-Type: application/json' \
   -d '{"operation":"divide","operands":["1","3"]}' localhost:8080/api/v1/calculate
-# {"result":"0.3333333333333333"}
+# {"result":"0.33333333"}
 
 curl -s -H 'Content-Type: application/json' \
   -d '{"operation":"sqrt","operands":["2"]}' localhost:8080/api/v1/calculate
-# {"result":"1.414213562373095"}
+# {"result":"1.4142136"}
 
 curl -s -H 'Content-Type: application/json' \
   -d '{"operation":"power","operands":["2","0.5"]}' localhost:8080/api/v1/calculate
-# {"result":"1.414213562373095"}
+# {"result":"1.4142136"}
 
 curl -s -H 'Content-Type: application/json' \
   -d '{"operation":"percentage","operands":["200","15"]}' localhost:8080/api/v1/calculate
@@ -241,9 +241,9 @@ Makefile                 shortcuts for the commands above
 - **One endpoint with an operation registry.** `POST /api/v1/calculate` takes an operation name. The backend keeps a map of operations, each with its arity and function, so adding one is a single entry. One endpoint per operation would repeat the same validation and error handling seven times.
 - **Decimal arithmetic with [`cockroachdb/apd`](https://github.com/cockroachdb/apd).**
   - Binary floating point gives `0.1 + 0.2 = 0.30000000000000004`; decimals give `0.3`.
-  - Results are rounded to **16 significant digits** with **half-up rounding**, which is what calculator users expect, e.g. `2000 ÷ 3 = 666.6666666666667`.
+  - Results are rounded to **8 significant digits** with **half-up rounding**, which is what calculator users expect, e.g. `2000 ÷ 3 = 666.66667`. Eight digits is what a pocket calculator shows. With it, the longest possible result (e.g. `-0.0000012345678`) still fits on one line of the display at its fixed font sizes.
   - Numbers travel as JSON strings, so neither side loses precision.
-- **Scientific notation.** Results use plain notation when they have at most 16 integer digits and an absolute value of at least `0.000001`. Otherwise they use scientific notation, e.g. `1E+16`, `1.5E+20` or `1E-7`. Trailing zeros are removed and `-0` becomes `0`. The backend accepts its own scientific output as input, so results can be fed back.
+- **Scientific notation.** Results use plain notation when they have at most 8 integer digits (the precision) and an absolute value of at least `0.000001`. Otherwise they use scientific notation, e.g. `99999999 + 1 = 1E+8`, `1.5E+20` or `1E-7`. Trailing zeros are removed and `-0` becomes `0`. The backend accepts its own scientific output as input, so results can be fed back.
 - **Conventions.** `0 ^ 0 = 1`. `0 ^ negative` is a division by zero, because it is `1 ÷ 0ⁿ`. A negative base with a fractional exponent is undefined. `√-0 = 0`.
 - **Percentage** means "b percent of a": `200 % 15` is `200 × 15% = 30`, and the UI writes it that way.
 - **Status codes.** 400 means the request is malformed; 422 means it is well-formed but cannot be calculated. The full code list is [above](#errors). Messages are for developers; the UI shows its own text based on `code`.
@@ -261,7 +261,8 @@ Makefile                 shortcuts for the commands above
   - keys are locked while a request is in flight.
 
   The backend's validation is the second line of defence.
-- **Receipt history** is added for usability. It lives only in the frontend, in memory (it is lost on reload), as pure functions with their own tests.
+- **Receipt history** is added for usability. It lives only in the frontend, in memory (it is lost on reload), as pure functions with their own tests. It starts with example receipts so that the panel shows what it does on first load. They are built with the same functions as real receipts, and their results are what the API returns.
+- **Display sizes.** The result line uses one of four fixed font sizes (56/42/32/24px, a little smaller below 360px). The size is picked from the text's width, summed from the measured widths of the font's glyphs. Every 8-digit result fits on one line on screens 360px and wider.
 - **CSS Modules and design tokens instead of a UI library.** MUI was considered, but the UI has about 20 buttons. Its default look would have to be overridden anyway, so the dependency is not worth it. All colours, outlines, shadows and radii are CSS custom properties in `src/styles/theme.css`. The Outfit font is bundled from npm, so no request goes to Google Fonts.
 - **State** is a pure `useReducer` reducer with no state library. The reducer decides when a calculation is needed, and a small hook sends the request, so every rule can be unit-tested without React or the network.
 - **Linting.** The backend uses `golangci-lint` (with `govet`, `staticcheck`, `errcheck`, `gosec` and `revive`) plus `gofmt`. The frontend uses **oxlint**, with React hook rules as errors, and Prettier. The current Vite template ships oxlint and TypeScript 7, and `typescript-eslint` does not support TypeScript 7 yet.
