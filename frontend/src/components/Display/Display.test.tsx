@@ -28,14 +28,22 @@ describe('Display', () => {
   })
 
   it.each([
-    ['123456789', 'xl'],
-    ['1234567890', 'lg'],
-    ['1234567890123', 'lg'],
-    ['12345678901234', 'md'],
-    ['123456789012345678', 'md'],
-    ['1234567890123456789', 'sm'],
-  ])('sizes %s as %s', (value, size) => {
+    ['7', '1'],
+    ['0.3333333333333333', '18'],
+    ['-1.234567890123456E-1000', '24'],
+  ])('passes the length of %s to the CSS font fit', (value, length) => {
     render(<Display {...defaults} value={value} />)
-    expect(screen.getByText(value)).toHaveAttribute('data-size', size)
+    expect(screen.getByText(value).style.getPropertyValue('--length')).toBe(
+      length,
+    )
+  })
+
+  it('fits the font to Error, not to the hidden value', () => {
+    render(
+      <Display {...defaults} value="12345678" error="Result is undefined" />,
+    )
+    expect(screen.getByText('Error').style.getPropertyValue('--length')).toBe(
+      '5',
+    )
   })
 })
